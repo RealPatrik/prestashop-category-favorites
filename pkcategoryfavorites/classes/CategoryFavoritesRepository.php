@@ -70,13 +70,25 @@ class PkCategoryFavoritesRepository
         return Db::getInstance()->executeS($query) ?: [];
     }
 
-    public function getProductOptions(int $shopId, int $categoryId, int $languageId, int $defaultLanguageId): array
+    public function getSelectedProducts(int $shopId, int $categoryId, int $languageId, int $defaultLanguageId, array $productIds): array
     {
-        $query = $this->visibleProductsQuery($shopId, $categoryId);
-        $query->select('p.id_product, p.reference, COALESCE(NULLIF(pl.name, \'\'), dl.name) AS name');
-        $query->leftJoin('product_lang', 'pl', 'pl.id_product = p.id_product AND pl.id_shop = ps.id_shop AND pl.id_lang = ' . $languageId);
-        $query->leftJoin('product_lang', 'dl', 'dl.id_product = p.id_product AND dl.id_shop = ps.id_shop AND dl.id_lang = ' . $defaultLanguageId);
-        $query->orderBy('name, p.id_product');
+        if (!$productIds) {
+            return [];
+        }
+
+        $query = $this->localizedProductsQuery($shopId, $categoryId, $languageId, $defaultLanguageId);
+        $query->where('p.id_product IN (' . implode(', ', array_map('intval', $productIds)) . ')');
+
+        return array_column(Db::getInstance()->executeS($query) ?: [], null, 'id_product');
+    }
+
+    public function searchProducts(int $shopId, int $categoryId, int $languageId, int $defaultLanguageId, string $term): array
+    {
+        $query = $this->localizedProductsQuery($shopId, $categoryId, $languageId, $defaultLanguageId);
+        $like = pSQL(strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']), true);
+        $query->where("(COALESCE(NULLIF(pl.name, ''), dl.name) LIKE '%$like%' ESCAPE '!' OR p.reference LIKE '%$like%' ESCAPE '!')");
+        $query->orderBy("(p.reference = '" . pSQL($term, true) . "') DESC, name, p.id_product");
+        $query->limit(12);
 
         return Db::getInstance()->executeS($query) ?: [];
     }
@@ -100,10 +112,21 @@ class PkCategoryFavoritesRepository
     {
         $query = new DbQuery();
         $query->from('category_product', 'cp');
+        $query->innerJoin('category_shop', 'cs', 'cs.id_category = cp.id_category AND cs.id_shop = ' . $shopId);
         $query->innerJoin('product', 'p', 'p.id_product = cp.id_product');
         $query->innerJoin('product_shop', 'ps', 'ps.id_product = p.id_product AND ps.id_shop = ' . $shopId);
         $query->where('cp.id_category = ' . $categoryId);
         $query->where("ps.active = 1 AND ps.visibility = 'both'");
+
+        return $query;
+    }
+
+    private function localizedProductsQuery(int $shopId, int $categoryId, int $languageId, int $defaultLanguageId): DbQuery
+    {
+        $query = $this->visibleProductsQuery($shopId, $categoryId);
+        $query->select('p.id_product, p.reference, COALESCE(NULLIF(pl.name, \'\'), dl.name) AS name');
+        $query->leftJoin('product_lang', 'pl', 'pl.id_product = p.id_product AND pl.id_shop = ps.id_shop AND pl.id_lang = ' . $languageId);
+        $query->leftJoin('product_lang', 'dl', 'dl.id_product = p.id_product AND dl.id_shop = ps.id_shop AND dl.id_lang = ' . $defaultLanguageId);
 
         return $query;
     }

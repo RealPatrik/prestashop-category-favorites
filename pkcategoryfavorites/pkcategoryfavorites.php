@@ -11,12 +11,14 @@ class PkCategoryFavorites extends Module
     private const STOCK_OPTION = 'PKCATEGORYFAVORITES_SHOW_OUT_OF_STOCK';
     private const STYLE_OPTION = 'PKCATEGORYFAVORITES_STYLE';
     private const CSS_MAX_BYTES = 20000;
+    private const SECTIONS = ['products', 'settings', 'style'];
 
     private const DEFAULT_STYLE = [
         'background' => '#f2f7f6',
         'text' => '#182424',
         'accent' => '#174c43',
         'border' => '#d9e5e2',
+        'divider' => '#d9e5e2',
         'radius' => 12,
         'css' => '',
     ];
@@ -28,7 +30,7 @@ class PkCategoryFavorites extends Module
     {
         $this->name = 'pkcategoryfavorites';
         $this->tab = 'front_office_features';
-        $this->version = '1.0.0';
+        $this->version = '1.1.0';
         $this->author = 'Patrik Kramár';
         $this->bootstrap = true;
         $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.99.99'];
@@ -83,36 +85,59 @@ class PkCategoryFavorites extends Module
         $shopId = (int) $this->context->shop->id;
         $languageId = (int) $this->context->language->id;
         $defaultLanguageId = (int) Configuration::get('PS_LANG_DEFAULT', null, null, $shopId);
-        $categories = $this->repository->getCategories($shopId, $languageId, $defaultLanguageId);
-        $categoryIds = array_map('intval', array_column($categories, 'id_category'));
         $categoryId = $this->readId($_POST['pkcf_category'] ?? '');
-        $validCategory = in_array($categoryId, $categoryIds, true);
         $token = hash_hmac('sha256', $this->name . '|' . (int) $employee->id . '|' . $shopId . '|' . $employee->passwd, _COOKIE_KEY_);
-        $message = '';
+        $submittedToken = $_POST['pkcf_token'] ?? '';
+        $validToken = is_string($submittedToken) && hash_equals($token, $submittedToken);
 
+        if (($_POST['pkcf_search'] ?? '') === '1') {
+            $this->sendProductMatches($validToken, $shopId, $categoryId ?? 0, $languageId, $defaultLanguageId);
+        }
+
+        $section = $_POST['pkcf_section'] ?? 'products';
+        $section = in_array($section, self::SECTIONS, true) ? $section : 'products';
+        $saveAction = $_POST['pkcf_save'] ?? '';
+        if (in_array($saveAction, ['products', 'stock', 'style'], true)) {
+            $section = $saveAction === 'stock' ? 'settings' : $saveAction;
+        }
+
+        $categories = [];
+        if ($section === 'products') {
+            $categories = $this->repository->getCategories($shopId, $languageId, $defaultLanguageId);
+            $categoryIds = array_map('intval', array_column($categories, 'id_category'));
+            $categoryId = in_array($categoryId, $categoryIds, true) ? $categoryId : 0;
+        }
+        $message = '';
         if (isset($_POST['pkcf_save'])) {
-            $submittedToken = $_POST['pkcf_token'] ?? '';
-            if (!is_string($submittedToken) || !hash_equals($token, $submittedToken)) {
+            if (!$validToken) {
                 $message = $this->displayError($this->l('Reload the configuration page and try again.'));
             } else {
-                $message = $this->saveSettings($shopId, $validCategory ? $categoryId : 0);
+                $message = $this->saveSettings($shopId, $categoryId ?? 0);
             }
         }
 
-        $products = $validCategory ? $this->repository->getProductOptions($shopId, $categoryId, $languageId, $defaultLanguageId) : [];
-        $selection = $validCategory ? $this->repository->getSelection($shopId, $categoryId) : [];
-        $productIds = array_map('intval', array_column($products, 'id_product'));
-        $visibleSelection = array_values(array_intersect($selection, $productIds));
+        $selection = [];
+        $selectedProducts = [];
+        if ($section === 'products' && $categoryId) {
+            $selection = $this->repository->getSelection($shopId, $categoryId);
+            $products = $this->repository->getSelectedProducts($shopId, $categoryId, $languageId, $defaultLanguageId, $selection);
+            foreach ($selection as $productId) {
+                if (isset($products[$productId])) {
+                    $selectedProducts[] = $products[$productId];
+                }
+            }
+        }
 
         $this->context->smarty->assign([
             'pkcf_token' => $token,
+            'pkcf_section' => $section,
             'pkcf_categories' => $categories,
-            'pkcf_category_id' => $validCategory ? $categoryId : 0,
-            'pkcf_products' => $products,
-            'pkcf_selection' => array_pad($visibleSelection, 3, 0),
-            'pkcf_has_unavailable_selection' => count($selection) !== count($visibleSelection),
-            'pkcf_show_out_of_stock' => $this->showOutOfStock($shopId),
-            'pkcf_style' => $this->getStyle($shopId),
+            'pkcf_category_id' => $categoryId ?? 0,
+            'pkcf_selection' => array_pad($selectedProducts, 3, null),
+            'pkcf_has_unavailable_selection' => count($selection) !== count($selectedProducts),
+            'pkcf_search_script' => $this->_path . 'views/js/product-search.js?v=' . $this->version,
+            'pkcf_show_out_of_stock' => $section === 'settings' && $this->showOutOfStock($shopId),
+            'pkcf_style' => $section === 'style' ? $this->getStyle($shopId) : [],
             'pkcf_css_limit' => self::CSS_MAX_BYTES,
         ]);
 
@@ -170,13 +195,29 @@ class PkCategoryFavorites extends Module
                 continue;
             }
 
+            $attributeId = (int) $rawProduct['id_product_attribute'];
+            if ($attributeId) {
+                $rawProduct['minimal_quantity'] = max(1, (int) ProductAttribute::getAttributeMinimalQty($attributeId));
+            }
+
             $product = $presenter->present($settings, $rawProduct, $this->context->language);
             $cover = $product['cover'] ?? [];
+            $showPrice = (bool) $product['show_price'];
+            $quantity = max(1, (int) ($product['quantity_required'] ?? $product['minimal_quantity']));
+            $canAddToCart = !$settings->catalog_mode && $showPrice && !empty($product['add_to_cart_url']);
+            if ($settings->stock_management_enabled && !$product['allow_oosp'] && $product['quantity'] < $quantity) {
+                $canAddToCart = false;
+            }
+
             $products[] = [
+                'id' => $productId,
                 'name' => $product['name'],
                 'url' => $product['url'],
                 'image' => $cover['bySize']['small_default']['url'] ?? $cover['small']['url'] ?? '',
-                'price' => $product['show_price'] ? $product['price'] : '',
+                'price' => $showPrice ? $product['price'] : '',
+                'can_add_to_cart' => $canAddToCart,
+                'attribute_id' => $attributeId,
+                'quantity' => $quantity,
             ];
         }
 
@@ -184,7 +225,11 @@ class PkCategoryFavorites extends Module
             return '';
         }
 
-        $this->context->smarty->assign(['pkcf_banner_products' => $products]);
+        $this->context->smarty->assign([
+            'pkcf_banner_products' => $products,
+            'pkcf_cart_url' => $this->context->link->getPageLink('cart', true),
+            'pkcf_cart_token' => Tools::getToken(false),
+        ]);
 
         return $this->fetch('module:pkcategoryfavorites/views/templates/hook/banner.tpl');
     }
@@ -193,7 +238,7 @@ class PkCategoryFavorites extends Module
     {
         $style = $this->getStyle((int) $this->context->shop->id);
         $rules = [];
-        foreach (['background', 'text', 'accent', 'border', 'radius'] as $name) {
+        foreach (['background', 'text', 'accent', 'border', 'divider', 'radius'] as $name) {
             if ($style[$name] !== self::DEFAULT_STYLE[$name]) {
                 $rules[] = '    --pkcf-' . $name . ': ' . $style[$name] . ($name === 'radius' ? 'px' : '') . ';';
             }
@@ -202,6 +247,30 @@ class PkCategoryFavorites extends Module
         $stylesheet = $rules ? ".pk-category-favorites {\n" . implode("\n", $rules) . "\n}\n" : '';
 
         return $stylesheet . $style['css'];
+    }
+
+    private function sendProductMatches(bool $validToken, int $shopId, int $categoryId, int $languageId, int $defaultLanguageId): void
+    {
+        header('Content-Type: application/json; charset=UTF-8');
+        header('Cache-Control: no-store');
+        header('X-Content-Type-Options: nosniff');
+
+        if (!$validToken) {
+            http_response_code(403);
+            echo '[]';
+            exit;
+        }
+
+        $term = $_POST['pkcf_query'] ?? '';
+        $term = is_string($term) ? trim($term) : '';
+        if (!$categoryId || $term === '' || strlen($term) > 320 || !preg_match('//u', $term)) {
+            echo '[]';
+            exit;
+        }
+
+        $products = $this->repository->searchProducts($shopId, $categoryId, $languageId, $defaultLanguageId, $term);
+        echo json_encode($products, JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
     }
 
     private function saveSettings(int $shopId, int $categoryId): string
@@ -290,6 +359,9 @@ class PkCategoryFavorites extends Module
     private function getStyle(int $shopId): array
     {
         $stored = json_decode((string) Configuration::get(self::STYLE_OPTION, null, null, $shopId), true);
+        if (is_array($stored) && !array_key_exists('divider', $stored)) {
+            $stored['divider'] = $stored['border'] ?? self::DEFAULT_STYLE['divider'];
+        }
 
         return $this->validateStyle($stored) ?? self::DEFAULT_STYLE;
     }
@@ -301,7 +373,7 @@ class PkCategoryFavorites extends Module
         }
 
         $result = [];
-        foreach (['background', 'text', 'accent', 'border'] as $name) {
+        foreach (['background', 'text', 'accent', 'border', 'divider'] as $name) {
             $color = $style[$name] ?? null;
             if (!is_string($color) || !preg_match('/\A#[0-9a-f]{6}\z/i', $color)) {
                 return null;
