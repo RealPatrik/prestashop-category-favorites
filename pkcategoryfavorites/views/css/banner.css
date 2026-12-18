@@ -82,6 +82,10 @@
 }
 
 .pk-category-favorites__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
     font-weight: 500;
     overflow-wrap: anywhere;
 }

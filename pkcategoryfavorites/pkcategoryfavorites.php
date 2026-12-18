@@ -32,7 +32,7 @@ class PkCategoryFavorites extends Module
     {
         $this->name = 'pkcategoryfavorites';
         $this->tab = 'front_office_features';
-        $this->version = '1.1.1';
+        $this->version = '1.1.2';
         $this->author = 'Patrik Kramár';
         $this->bootstrap = true;
         $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.99.99'];
