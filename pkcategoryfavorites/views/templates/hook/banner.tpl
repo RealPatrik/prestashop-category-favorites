@@ -1,5 +1,7 @@
 <section class="pk-category-favorites" aria-labelledby="pkcf-banner-title">
-  <h2 class="pk-category-favorites__title" id="pkcf-banner-title">{l s='Most popular products' mod='pkcategoryfavorites'}</h2>
+  <h2 class="pk-category-favorites__title" id="pkcf-banner-title">
+    {if $pkcf_banner_heading !== ''}{$pkcf_banner_heading|escape:'html':'UTF-8'}{else}{l s='Most popular products' mod='pkcategoryfavorites'}{/if}
+  </h2>
   <ul class="pk-category-favorites__list" role="list">
     {foreach from=$pkcf_banner_products item=pkcf_product}
       <li class="pk-category-favorites__item">

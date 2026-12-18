@@ -50,3 +50,8 @@ $_MODULE['<{pkcategoryfavorites}prestashop>style_2f3dc59e19df8e2a8152222aa19ccfc
 $_MODULE['<{pkcategoryfavorites}prestashop>style_d38ab6c650357e2fbe079714abe44376'] = 'Uložiť vzhľad';
 $_MODULE['<{pkcategoryfavorites}prestashop>banner_919d8e59fc1e03585a27aa7869ec6ee8'] = 'Najobľúbenejšie produkty';
 $_MODULE['<{pkcategoryfavorites}prestashop>banner_2d0f6b8300be19cf35e89e66f0677f95'] = 'Pridať do košíka';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_5b7b54e5031955e9765bf973605e6d66'] = 'Zadajte jednoriadkový nadpis s najviac 255 znakmi.';
+$_MODULE['<{pkcategoryfavorites}prestashop>settings_3f3d1622767d6a8342b76f442c982710'] = 'Nadpis bannera';
+$_MODULE['<{pkcategoryfavorites}prestashop>settings_919d8e59fc1e03585a27aa7869ec6ee8'] = 'Najobľúbenejšie produkty';
+$_MODULE['<{pkcategoryfavorites}prestashop>settings_73683c4eb8fb2930154f0742236d2909'] = 'Platí pre všetky kategórie v tomto obchode. Prázdne pole použije predvolený nadpis v jazyku obchodu.';
+$_MODULE['<{pkcategoryfavorites}prestashop>settings_4b65b9b67d9fba7eb3e2b3f56581a363'] = 'Uložiť nadpis';

@@ -5,13 +5,13 @@ Modul pre PrestaShop 8.x a 9.x od Patrika Kramára. Na stránke kategórie zobra
 ## Inštalácia a aktualizácia
 
 1. Na stránke [najnovšieho vydania](https://github.com/RealPatrik/prestashop-category-favorites/releases/latest) stiahnite súbor `pkcategoryfavorites-*.zip` zo sekcie **Assets**.
-2. V administrácii otvorte **Moduly → Správca modulov → Nahrať modul** a nahrajte ZIP bez rozbalenia. Rovnakým spôsobom aktualizujete verziu 1.0.0 so zachovaním výberu produktov a nastavení.
+2. V administrácii otvorte **Moduly → Správca modulov → Nahrať modul** a nahrajte ZIP bez rozbalenia. Rovnakým spôsobom aktualizujete existujúcu inštaláciu so zachovaním výberu produktov a nastavení.
 3. Otvorte **Konfigurovať**.
 
 ## Záložky modulu
 
 - **Produkty podľa kategórie** obsahujú vyhľadávanie podľa názvu alebo produktového kódu v zvolenej kategórii. Vybrať sa dajú najviac tri aktívne produkty s viditeľnosťou **Všade**. Pri prázdnom výbere sa banner skryje.
-- **Nastavenia** obsahujú prepínač **Zobraziť aj vypredané produkty**. Predvolene sú skryté.
+- **Nastavenia** umožňujú zmeniť nadpis bannera pre všetky kategórie obchodu a zobraziť aj vypredané produkty. Prázdny nadpis použije predvolený preklad a vypredané produkty sú predvolene skryté.
 - **Vzhľad a CSS** umožňuje nastaviť farby, samostatnú farbu okraja a deliacej čiary, zaoblenie a vlastné CSS. Na zacielenie bannera slúži selektor `.pk-category-favorites`.
 
 Ikona košíka používa štandardné pravidlá PrestaShopu. Pri produkte s kombináciami pridá predvolenú kombináciu, ak obchod povoľuje pridávanie kombinácií z výpisu. Názov a fotografia vedú na detail produktu.

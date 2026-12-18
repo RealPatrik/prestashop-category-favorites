@@ -10,7 +10,9 @@ class PkCategoryFavorites extends Module
 {
     private const STOCK_OPTION = 'PKCATEGORYFAVORITES_SHOW_OUT_OF_STOCK';
     private const STYLE_OPTION = 'PKCATEGORYFAVORITES_STYLE';
+    private const HEADING_OPTION = 'PKCATEGORYFAVORITES_HEADING';
     private const CSS_MAX_BYTES = 20000;
+    private const HEADING_MAX_LENGTH = 255;
     private const SECTIONS = ['products', 'settings', 'style'];
 
     private const DEFAULT_STYLE = [
@@ -30,7 +32,7 @@ class PkCategoryFavorites extends Module
     {
         $this->name = 'pkcategoryfavorites';
         $this->tab = 'front_office_features';
-        $this->version = '1.1.0';
+        $this->version = '1.1.1';
         $this->author = 'Patrik Kramár';
         $this->bootstrap = true;
         $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.99.99'];
@@ -67,8 +69,9 @@ class PkCategoryFavorites extends Module
         $selectionRemoved = $this->repository->dropTable();
         $stockOptionRemoved = Configuration::deleteByName(self::STOCK_OPTION);
         $styleOptionRemoved = Configuration::deleteByName(self::STYLE_OPTION);
+        $headingOptionRemoved = Configuration::deleteByName(self::HEADING_OPTION);
 
-        return $selectionRemoved && $stockOptionRemoved && $styleOptionRemoved;
+        return $selectionRemoved && $stockOptionRemoved && $styleOptionRemoved && $headingOptionRemoved;
     }
 
     public function getContent()
@@ -97,8 +100,10 @@ class PkCategoryFavorites extends Module
         $section = $_POST['pkcf_section'] ?? 'products';
         $section = in_array($section, self::SECTIONS, true) ? $section : 'products';
         $saveAction = $_POST['pkcf_save'] ?? '';
-        if (in_array($saveAction, ['products', 'stock', 'style'], true)) {
-            $section = $saveAction === 'stock' ? 'settings' : $saveAction;
+        if (in_array($saveAction, ['stock', 'heading'], true)) {
+            $section = 'settings';
+        } elseif (in_array($saveAction, ['products', 'style'], true)) {
+            $section = $saveAction;
         }
 
         $categories = [];
@@ -137,6 +142,8 @@ class PkCategoryFavorites extends Module
             'pkcf_has_unavailable_selection' => count($selection) !== count($selectedProducts),
             'pkcf_search_script' => $this->_path . 'views/js/product-search.js?v=' . $this->version,
             'pkcf_show_out_of_stock' => $section === 'settings' && $this->showOutOfStock($shopId),
+            'pkcf_heading' => $section === 'settings' ? $this->getBannerHeading($shopId) : '',
+            'pkcf_heading_limit' => self::HEADING_MAX_LENGTH,
             'pkcf_style' => $section === 'style' ? $this->getStyle($shopId) : [],
             'pkcf_css_limit' => self::CSS_MAX_BYTES,
         ]);
@@ -227,6 +234,7 @@ class PkCategoryFavorites extends Module
 
         $this->context->smarty->assign([
             'pkcf_banner_products' => $products,
+            'pkcf_banner_heading' => $this->getBannerHeading($shopId),
             'pkcf_cart_url' => $this->context->link->getPageLink('cart', true),
             'pkcf_cart_token' => Tools::getToken(false),
         ]);
@@ -301,6 +309,16 @@ class PkCategoryFavorites extends Module
                 $saved = Configuration::updateValue(self::STOCK_OPTION, (int) (($_POST['pkcf_out_of_stock'] ?? '') === '1'), false, null, $shopId);
                 break;
 
+            case 'heading':
+                $heading = $_POST['pkcf_heading'] ?? null;
+                $heading = is_string($heading) ? trim($heading) : null;
+                if ($heading === null || !preg_match('/\A[^\x00-\x1f\x7f]*\z/u', $heading) || mb_strlen($heading, 'UTF-8') > self::HEADING_MAX_LENGTH) {
+                    return $this->displayError($this->l('Enter a single-line banner heading of up to 255 characters.'));
+                }
+
+                $saved = Configuration::updateValue(self::HEADING_OPTION, json_encode($heading, JSON_HEX_TAG), false, null, $shopId);
+                break;
+
             case 'style':
                 $style = $this->validateStyle($_POST['pkcf_style'] ?? null);
                 if ($style === null) {
@@ -354,6 +372,13 @@ class PkCategoryFavorites extends Module
     private function showOutOfStock(int $shopId): bool
     {
         return (bool) Configuration::get(self::STOCK_OPTION, null, null, $shopId);
+    }
+
+    private function getBannerHeading(int $shopId): string
+    {
+        $heading = json_decode((string) Configuration::get(self::HEADING_OPTION, null, null, $shopId));
+
+        return is_string($heading) ? $heading : '';
     }
 
     private function getStyle(int $shopId): array
