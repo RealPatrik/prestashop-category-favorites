@@ -1,0 +1,42 @@
+<?php
+
+global $_MODULE;
+$_MODULE = [];
+
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_4bfa5d4c7ac2632ffad6f81441699c20'] = 'Obľúbené produkty podľa kategórie';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_1608eaf20481b12894389082063bf433'] = 'Zobrazí ručný výber až troch produktov nad výpisom kategórie.';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_cf669ead4ede263fd72ec0b1296acf6e'] = 'Odinštalovaním sa odstránia uložené výbery produktov aj nastavenia modulu.';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_5a69d1cb0ef4096b272b3b441555d737'] = 'Nemáte oprávnenie na konfiguráciu tohto modulu.';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_055ce51a32a1f6314509f76ba88226c7'] = 'Na konfiguráciu modulu vyberte konkrétny obchod.';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_cfca9dcba678df6710f10a592b9ec33b'] = 'Znova načítajte stránku nastavení a skúste to ešte raz.';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_17af031b10ac56b0a20e9555534d5239'] = 'Vyberte kategóriu a najviac tri produkty.';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_6c3730f62faf0fdd86d6690d6c01325f'] = 'Vyberte platné produkty z tejto kategórie.';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_f704443cee54c9272c9e13047f1a2a5a'] = 'Každý produkt je možné v kategórii vybrať iba raz.';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_a8ec03fef33ee270823a4f93e133b108'] = 'Vyberte aktívne produkty z tejto kategórie s viditeľnosťou nastavenou na Všade.';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_f982b6f30227d6a412d7815ed5318ae9'] = 'Skontrolujte farby, zaoblenie rohov a dĺžku vlastného CSS.';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_9a7e58ee13cb727cb7c4acc68f4cafe5'] = 'Nastavenia boli uložené.';
+$_MODULE['<{pkcategoryfavorites}prestashop>pkcategoryfavorites_faae051325c7b5dee564697a173939ce'] = 'Nastavenia sa nepodarilo uložiť.';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_6465c48da1ed5c358632c01b814b4ed3'] = 'Produkty podľa kategórie';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_3adbdb3ac060038aa0e6e6c138ef9873'] = 'Kategória';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_b02d8b2c78dfd6cc791eff6f283e5008'] = 'Vyberte kategóriu';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_40cef131befdd0e15cda247f6620ee54'] = 'Načítať kategóriu';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_b53f32b833029e6dea86475ea43963b8'] = 'Niektoré z predtým vybraných produktov už nespĺňajú podmienky a v banneri sa nezobrazujú.';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_cfd5278868f19de74f5612f52da4c598'] = 'Vyberte najviac tri aktívne produkty s viditeľnosťou Všade. Poradie určuje riadok výberu. Ak necháte všetky riadky prázdne, banner sa skryje.';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_b3b998b7e36f90dc7eebfc503aeef5b5'] = 'V tejto kategórii nie sú žiadne produkty, ktoré spĺňajú podmienky.';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_b4257f0778a4bf246ed520c79a3bd068'] = 'Produkt v riadku %s';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_cb7b7be4e8fd8a7177bbee6f7767c083'] = 'Bez produktu';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_683bb039ae5faaef2218245a0bd29b19'] = 'Uložiť produkty';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_faeaec9eda6bc4c8cb6e1a9156a858be'] = 'Dostupnosť';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_ba0a1089d76ff8215b6fe92afaa0eccc'] = 'Zobraziť aj vypredané produkty';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_2b1b2df2c7c5395d7567da0c5bc8faf3'] = 'Platí pre všetky kategórie v tomto obchode. Sklad sa kontroluje pri zapnutej správe skladu.';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_d86b5b4d3365a15cd2685b1608a0675b'] = 'Uložiť dostupnosť';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_0b8ab90ae8f1fcdafa7494c12a841e28'] = 'Vzhľad a CSS';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_368d9ac76af05f714092bc808a426bfc'] = 'Farba pozadia';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_5f111ae4c490902059da2004cbc8b424'] = 'Farba textu';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_4dd3f311b00228615f78339205f40039'] = 'Farba šípky';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_d8404c62148d50f3388a992e47f9fbcf'] = 'Farba okraja';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_f62980f813808477a048c3e728e85087'] = 'Zaoblenie rohov (px)';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_42e6feb7f76e910efcda54034ecc83ce'] = 'Vlastné CSS';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_2f3dc59e19df8e2a8152222aa19ccfc7'] = 'Na úpravu bannera použite selektor';
+$_MODULE['<{pkcategoryfavorites}prestashop>configure_d38ab6c650357e2fbe079714abe44376'] = 'Uložiť vzhľad';
+$_MODULE['<{pkcategoryfavorites}prestashop>banner_919d8e59fc1e03585a27aa7869ec6ee8'] = 'Najobľúbenejšie produkty';
