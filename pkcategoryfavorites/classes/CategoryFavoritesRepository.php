@@ -65,9 +65,10 @@ class PkCategoryFavoritesRepository
         $query->leftJoin('category_lang', 'cl', 'cl.id_category = c.id_category AND cl.id_shop = cs.id_shop AND cl.id_lang = ' . $languageId);
         $query->leftJoin('category_lang', 'dl', 'dl.id_category = c.id_category AND dl.id_shop = cs.id_shop AND dl.id_lang = ' . $defaultLanguageId);
         $query->where('c.id_parent > 0');
+        $query->where('c.active = 1');
         $query->orderBy('c.nleft, c.id_category');
 
-        return Db::getInstance()->executeS($query) ?: [];
+        return Db::getInstance()->executeS($query, true, false) ?: [];
     }
 
     public function getSelectedProducts(int $shopId, int $categoryId, int $languageId, int $defaultLanguageId, array $productIds): array
