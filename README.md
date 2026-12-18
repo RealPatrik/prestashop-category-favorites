@@ -16,4 +16,4 @@ Modul pre PrestaShop 8.x a 9.x od Patrika Kramára. Na stránke kategórie zobra
 
 Ikona košíka používa štandardné pravidlá PrestaShopu. Pri produkte s kombináciami pridá predvolenú kombináciu, ak obchod povoľuje pridávanie kombinácií z výpisu. Názov a fotografia vedú na detail produktu.
 
-Banner využíva hook `displayHeaderCategory`. Na šablónach Classic a Hummingbird sa zobrazí pod podkategóriami a pred výpisom produktov. Modul bol overený na PrestaShope 8.2.9 s témou Classic a 9.2.2 s témou Hummingbird.
+Banner sa štandardne zobrazuje cez `displayHeaderCategory`. Ak tento hook banner nevloží, modul použije `actionOutputHTMLBefore` a vloží blok pred rozpoznaný výpis produktov, napríklad `#products` v šablóne Shoppica. Záložné umiestnenie funguje na stránkach kategórií s podporovaným identifikátorom výpisu. Rozpozná `#products`, `#product-list`, `#product-listing`, `#js-product-list-top` a `#js-product-list`.

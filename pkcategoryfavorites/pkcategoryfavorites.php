@@ -5,6 +5,7 @@ if (!defined('_PS_VERSION_')) {
 }
 
 require_once __DIR__ . '/classes/CategoryFavoritesRepository.php';
+require_once __DIR__ . '/classes/CategoryFavoritesPlacement.php';
 
 class PkCategoryFavorites extends Module
 {
@@ -32,7 +33,7 @@ class PkCategoryFavorites extends Module
     {
         $this->name = 'pkcategoryfavorites';
         $this->tab = 'front_office_features';
-        $this->version = '1.1.3';
+        $this->version = '1.1.4';
         $this->author = 'Patrik Kramár';
         $this->bootstrap = true;
         $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.99.99'];
@@ -51,7 +52,7 @@ class PkCategoryFavorites extends Module
             return false;
         }
 
-        if ($this->registerHook(['displayHeaderCategory', 'actionFrontControllerSetMedia']) && $this->repository->createTable()) {
+        if ($this->registerHook(['displayHeaderCategory', 'actionFrontControllerSetMedia', 'actionOutputHTMLBefore']) && $this->repository->createTable()) {
             return true;
         }
 
@@ -174,8 +175,35 @@ class PkCategoryFavorites extends Module
 
     public function hookDisplayHeaderCategory($params)
     {
+        return $this->renderBanner($this->getCurrentCategoryId());
+    }
+
+    public function hookActionOutputHTMLBefore($params): void
+    {
+        $html = $params['html'] ?? null;
+        if (!is_string($html)) {
+            return;
+        }
+
         $categoryId = $this->getCurrentCategoryId();
-        if (!$categoryId) {
+        if (!$categoryId || !$this->getCategorySelection($categoryId)) {
+            return;
+        }
+
+        $offset = PkCategoryFavoritesPlacement::findInsertionOffset($html);
+        if ($offset === null) {
+            return;
+        }
+
+        $banner = $this->renderBanner($categoryId);
+        if ($banner !== '') {
+            $params['html'] = substr_replace($html, $banner, $offset, 0);
+        }
+    }
+
+    private function renderBanner(int $categoryId): string
+    {
+        if ($categoryId <= 0) {
             return '';
         }
 
